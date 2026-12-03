@@ -15,7 +15,13 @@ const passengerSchema = new mongoose.Schema(
 
 const bookingSchema = new mongoose.Schema(
   {
-    bookingReference: { type: String, required: true, unique: true, index: true },
+    bookingReference: {
+      type: String,
+      required: true,
+      unique: true,
+      index: true,
+      default: () => `NT-${crypto.randomBytes(5).toString('hex').toUpperCase()}`,
+    },
     customer: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null, index: true },
     package: { type: mongoose.Schema.Types.ObjectId, ref: 'TourPackage', required: true, index: true },
     departure: { type: mongoose.Schema.Types.ObjectId, required: true },
@@ -38,11 +44,5 @@ const bookingSchema = new mongoose.Schema(
   },
   { timestamps: true },
 );
-
-bookingSchema.pre('validate', function generateReference() {
-  if (!this.bookingReference) {
-    this.bookingReference = `NT-${crypto.randomBytes(5).toString('hex').toUpperCase()}`;
-  }
-});
 
 export const Booking = mongoose.model('Booking', bookingSchema);

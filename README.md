@@ -15,3 +15,6 @@ Production-oriented MERN travel booking and management platform.
 4. Run `npm run dev`.
 
 The repository does not contain production credentials or MongoDB data.
+
+See `DEPLOYMENT.md` for Vercel setup. The platform uses MongoDB-backed package inventory,
+seat reservations, authenticated customer accounts and server-verified payment workflows.
