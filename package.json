@@ -1,0 +1,19 @@
+{
+  "name": "nathkrupa-travels",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=server & npm run dev --workspace=client",
+    "build": "npm run build --workspace=client",
+    "test": "npm run test --workspace=server",
+    "lint": "npm run lint --workspace=client"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
+
