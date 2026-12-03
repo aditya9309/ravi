@@ -19,6 +19,17 @@ const allowedOrigins = (process.env.CLIENT_URL || '')
   .map((origin) => origin.trim())
   .filter(Boolean);
 
+if (process.env.NODE_ENV !== 'production') {
+  for (const origin of [
+    'http://localhost:5173',
+    'http://localhost:5174',
+    'http://127.0.0.1:5173',
+    'http://127.0.0.1:5174',
+  ]) {
+    if (!allowedOrigins.includes(origin)) allowedOrigins.push(origin);
+  }
+}
+
 app.use(helmet());
 app.use(
   cors({
