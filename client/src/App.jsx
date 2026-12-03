@@ -20,19 +20,23 @@ import {
   X,
 } from 'lucide-react'
 import { api } from './services/api'
+import { translations } from './i18n'
 import './App.css'
 
 const currentYear = new Date().getFullYear()
 const today = new Date().toISOString().split('T')[0]
+const getInitialLanguage = () => localStorage.getItem('nathkrupa_language') || 'en'
 const whatsappNumber = (import.meta.env.VITE_WHATSAPP_NUMBER || '').replace(/\D/g, '')
 
 const navItems = [
-  { label: 'Home', to: '/' },
-  { label: 'Packages', to: '/packages' },
-  { label: 'Destinations', to: '/destinations' },
-  { label: 'Bus & Transport', to: '/transport' },
-  { label: 'About', to: '/about' },
-  { label: 'Contact', to: '/contact' },
+  { label: 'Home', to: '/', key: 'home' },
+  { label: 'Tour Packages', to: '/packages', key: 'packages' },
+  { label: 'Domestic Tours', to: '/packages?category=domestic', key: 'domestic' },
+  { label: 'International Tours', to: '/packages?category=international', key: 'international' },
+  { label: 'Destinations', to: '/destinations', key: 'destinations' },
+  { label: 'Bus & Transport', to: '/transport', key: 'transport' },
+  { label: 'About', to: '/about', key: 'about' },
+  { label: 'Contact', to: '/contact', key: 'contact' },
 ]
 
 const serviceTypes = [
@@ -52,6 +56,15 @@ function Brand() {
 
 function Header() {
   const [open, setOpen] = useState(false)
+  const [language, setLanguage] = useState(getInitialLanguage)
+  const t = translations[language] || translations.en
+
+  function changeLanguage(event) {
+    const value = event.target.value
+    setLanguage(value)
+    localStorage.setItem('nathkrupa_language', value)
+  }
+
   return (
     <header className="site-header">
       <div className="nav-shell">
@@ -59,16 +72,21 @@ function Header() {
         <nav className={open ? 'main-nav open' : 'main-nav'} aria-label="Main navigation">
           {navItems.map((item) => (
             <Link key={item.label} to={item.to} onClick={() => setOpen(false)}>
-              {item.label}
+              {item.key ? t[item.key] : item.label}
             </Link>
           ))}
           <Link className="mobile-login" to="/account/login" onClick={() => setOpen(false)}>
-            <CircleUserRound size={16} /> Customer Login
+            <CircleUserRound size={16} /> {t.login}
           </Link>
         </nav>
         <div className="nav-actions">
-          <Link className="login-link" to="/account/login">Customer Login</Link>
-          <Link className="book-button" to="/booking">Book Now</Link>
+          <label className="language-switcher" aria-label="Language">
+            <select value={language} onChange={changeLanguage}>
+              <option value="en">EN</option><option value="hi">हि</option><option value="mr">मरा</option>
+            </select>
+          </label>
+          <Link className="login-link" to="/account/login">{t.login}</Link>
+          <Link className="book-button" to="/booking">{t.book}</Link>
           <button className="menu-button" type="button" aria-label={open ? 'Close navigation' : 'Open navigation'} aria-expanded={open} onClick={() => setOpen((value) => !value)}>
             {open ? <X /> : <Menu />}
           </button>
@@ -121,7 +139,7 @@ function PackageCard({ item }) {
         <span className="duration"><CalendarDays size={15} /> {item.durationDays} days / {item.durationNights} nights</span>
         <h3>{item.title}</h3>
         <p>{destinationName || 'Multiple destinations'}</p>
-        <div className="package-price"><span>Starting from</span><strong>₹{(item.discountedPrice || item.startingPrice).toLocaleString('en-IN')}</strong></div>
+        <div className="package-price"><span>{(item.discountedPrice || item.startingPrice) > 0 ? 'Starting from' : 'Verified fare'}</span><strong>{(item.discountedPrice || item.startingPrice) > 0 ? `₹${(item.discountedPrice || item.startingPrice).toLocaleString('en-IN')}` : 'Enquiry only'}</strong></div>
       </div>
     </Link>
   )
@@ -187,6 +205,26 @@ function Home() {
         {packagesQuery.isError && <div className="empty-state">Package inventory is currently unavailable. Please try again shortly.</div>}
         {!packagesQuery.isLoading && !packagesQuery.isError && packagesQuery.data?.length === 0 && <div className="empty-state">New journeys are being prepared. Check back soon.</div>}
         {packagesQuery.data?.length > 0 && <div className="package-grid">{packagesQuery.data.map((item) => <PackageCard item={item} key={item._id} />)}</div>}
+      </section>
+
+      <section className="section social-proof-section">
+        <div className="section-heading"><div><span className="eyebrow">Traveller stories</span><h2>Customer testimonials</h2></div></div>
+        <div className="testimonial-grid">
+          <article><p>Traveller review content is shown only after approval and verification.</p><strong>Verified review required</strong></article>
+          <article><p>Customer experiences can be added by the administrator from genuine feedback.</p><strong>Verified review required</strong></article>
+        </div>
+        <p className="review-disclaimer">Testimonials are placeholders for approved customer feedback. Replace with verified reviews before publication.</p>
+      </section>
+
+      <section className="section faq-section">
+        <div className="section-heading"><div><span className="eyebrow">Helpful answers</span><h2>Frequently asked questions</h2></div></div>
+        <div className="faq-grid">
+          {[
+            ['How do I confirm a tour?', 'Submit an enquiry with your preferred package and dates. Our team will confirm availability, inclusions and final pricing.'],
+            ['Can packages be customised?', 'Yes. Tell us your traveller count, pickup location, budget and preferred activities during the enquiry.'],
+            ['Are online payments available?', 'Online payment is enabled only when a payment gateway is configured and verified by the travel team.'],
+          ].map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}
+        </div>
       </section>
 
       <section className="trust-section">
@@ -291,7 +329,9 @@ function PackageDetail() {
           {item.itinerary?.length > 0 && <div><h2>Itinerary</h2><div className="itinerary-list">{item.itinerary.map((day) => <article key={day.day}><strong>Day {day.day}</strong><div><h3>{day.title}</h3><p>{day.description}</p></div></article>)}</div></div>}
         </article>
         <aside className="booking-card">
-          <span>Starting from</span><strong>₹{(item.discountedPrice || item.startingPrice).toLocaleString('en-IN')}</strong><p>per person</p>
+          <span>{(item.discountedPrice || item.startingPrice) > 0 ? 'Starting from' : 'Verified fare'}</span>
+          <strong>{(item.discountedPrice || item.startingPrice) > 0 ? `₹${(item.discountedPrice || item.startingPrice).toLocaleString('en-IN')}` : 'Enquiry only'}</strong>
+          {(item.discountedPrice || item.startingPrice) > 0 && <p>per person</p>}
           <Link className="primary-action" to={`/booking?package=${item.slug}`}>Request to Book</Link>
           <WhatsAppLink className="outline-action" />
         </aside>
@@ -344,6 +384,10 @@ function EnquiryForm({ serviceType = 'custom', title = 'Send an enquiry', compac
 function TransportPage() {
   const [params] = useSearchParams()
   const selected = params.get('service') || 'bus'
+  const vehiclesQuery = useQuery({
+    queryKey: ['vehicles'],
+    queryFn: async () => (await api.get('/vehicles')).data.data,
+  })
   const providers = [
     { name: 'redBus', url: 'https://www.redbus.in/', description: 'Search and book intercity and interstate bus seats.' },
     { name: 'AbhiBus', url: 'https://www.abhibus.com/', description: 'Compare routes, operators and bus timings.' },
@@ -353,6 +397,22 @@ function TransportPage() {
     <main>
       <PageHeader eyebrow="Transport services" title="Bus, Flight, Train & Hotel" copy="Compare trusted travel providers, or ask our team to arrange the journey." />
       <section className="transport-section">
+        {vehiclesQuery.data?.length > 0 && (
+          <div className="vehicle-section">
+            <div className="section-heading"><div><span className="eyebrow">Vehicle rental</span><h2>Available vehicles</h2></div></div>
+            <div className="provider-grid">
+              {vehiclesQuery.data.map((vehicle) => (
+                <article className="provider-card" key={vehicle._id}>
+                  <div className="provider-mark"><BusFront /></div>
+                  <h2>{vehicle.name}</h2>
+                  <p>{vehicle.seatingCapacity} seats · {vehicle.airConditioned ? 'AC' : 'Non-AC'} · {vehicle.luggageCapacity || 'Luggage details on enquiry'}</p>
+                  {vehicle.startingFare > 0 ? <strong>Starting from ₹{vehicle.startingFare.toLocaleString('en-IN')} {vehicle.fareUnit}</strong> : <strong>Fare available on enquiry</strong>}
+                  <Link className="outline-action" to={`/booking?vehicle=${encodeURIComponent(vehicle.name)}`}>Enquire about this vehicle</Link>
+                </article>
+              ))}
+            </div>
+          </div>
+        )}
         <div className="provider-grid">
           {providers.map((provider) => (
             <article className="provider-card" key={provider.name}>
@@ -480,6 +540,68 @@ function ReviewsPage() {
   )
 }
 
+function AdminPage() {
+  const [credentials, setCredentials] = useState({ email: '', password: '' })
+  const [authenticated, setAuthenticated] = useState(Boolean(localStorage.getItem('nathkrupa_token')))
+  const [loginError, setLoginError] = useState('')
+  const dashboard = useQuery({
+    queryKey: ['admin-dashboard'],
+    queryFn: async () => (await api.get('/admin/dashboard')).data.data,
+    enabled: authenticated,
+    retry: false,
+  })
+
+  async function login(event) {
+    event.preventDefault()
+    setLoginError('')
+    try {
+      const response = await api.post('/auth/login', credentials)
+      if (!['Super Admin', 'Admin', 'Staff'].includes(response.data.data.role)) {
+        setLoginError('This account does not have administrator access.')
+        return
+      }
+      localStorage.setItem('nathkrupa_token', response.data.token)
+      setAuthenticated(true)
+    } catch (error) {
+      setLoginError(error.response?.data?.message || 'Admin login failed.')
+    }
+  }
+
+  function logout() {
+    localStorage.removeItem('nathkrupa_token')
+    setAuthenticated(false)
+  }
+
+  if (!authenticated) {
+    return (
+      <main><PageHeader eyebrow="Restricted area" title="Admin Login" /><section className="auth-section"><form className="auth-card" onSubmit={login}><label><span>Admin email</span><input type="email" required value={credentials.email} onChange={(event) => setCredentials({ ...credentials, email: event.target.value })} /></label><label><span>Password</span><input type="password" required value={credentials.password} onChange={(event) => setCredentials({ ...credentials, password: event.target.value })} /></label>{loginError && <div className="empty-state">{loginError}</div>}<button className="primary-action" type="submit">Secure Login</button></form></section></main>
+    )
+  }
+
+  if (dashboard.isLoading) return <main className="placeholder-page"><div className="empty-state">Loading administration data...</div></main>
+  if (dashboard.isError) return <main className="placeholder-page"><div className="empty-state">Your administrator session is invalid or unavailable.</div><button className="primary-action" type="button" onClick={logout}>Logout</button></main>
+  const totals = dashboard.data.totals
+  return (
+    <main>
+      <PageHeader eyebrow="Nathkrupa administration" title="Admin Dashboard" />
+      <section className="catalog-section">
+        <div className="admin-topbar"><span>Operations overview</span><button type="button" onClick={logout}>Logout</button></div>
+        <div className="admin-stats">
+          {[
+            ['Packages', totals.packages], ['Destinations', totals.destinations], ['Enquiries', totals.enquiries],
+            ['Bookings', totals.bookings], ['Pending', totals.pendingBookings], ['Confirmed', totals.confirmedBookings],
+            ['Customers', totals.customers], ['Vehicles', totals.vehicles],
+          ].map(([label, value]) => <article key={label}><strong>{value}</strong><span>{label}</span></article>)}
+        </div>
+        <div className="admin-lists">
+          <div><h2>Recent bookings</h2>{dashboard.data.recentBookings.length ? dashboard.data.recentBookings.map((booking) => <article className="admin-list-item" key={booking._id}><strong>{booking.bookingReference}</strong><span>{booking.status}</span><span>{booking.finalAmount ? `₹${booking.finalAmount}` : 'Enquiry'}</span></article>) : <p>No bookings yet.</p>}</div>
+          <div><h2>Recent enquiries</h2>{dashboard.data.recentEnquiries.length ? dashboard.data.recentEnquiries.map((enquiry) => <article className="admin-list-item" key={enquiry._id}><strong>{enquiry.name}</strong><span>{enquiry.serviceType}</span><span>{enquiry.status}</span></article>) : <p>No enquiries yet.</p>}</div>
+        </div>
+      </section>
+    </main>
+  )
+}
+
 function Footer() {
   const phone = import.meta.env.VITE_BUSINESS_PHONE
   const email = import.meta.env.VITE_BUSINESS_EMAIL
@@ -511,9 +633,12 @@ export default function App() {
         <Route path="/reviews" element={<ReviewsPage />} />
         <Route path="/booking" element={<BookingPage />} />
         <Route path="/account/login" element={<LoginPage />} />
+        <Route path="/admin" element={<AdminPage />} />
+        <Route path="/admin/login" element={<AdminPage />} />
         <Route path="*" element={<main className="placeholder-page"><span className="eyebrow">404 error</span><h1>Page Not Found</h1><p>The page you requested does not exist or may have moved.</p><Link className="primary-action" to="/">Return home</Link></main>} />
       </Routes>
       <Footer />
+      {whatsappNumber && <a className="floating-whatsapp" href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noreferrer" aria-label="Open WhatsApp enquiry">WhatsApp</a>}
     </>
   )
 }

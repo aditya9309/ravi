@@ -5,3 +5,9 @@ export const api = axios.create({
   withCredentials: true,
   timeout: 15_000,
 })
+
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('nathkrupa_token')
+  if (token) config.headers.Authorization = `Bearer ${token}`
+  return config
+})

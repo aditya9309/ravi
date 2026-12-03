@@ -1,0 +1,13 @@
+{
+  "name": "Nathkrupa Travels",
+  "short_name": "Nathkrupa",
+  "description": "Premium holidays and transport services.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#081c33",
+  "theme_color": "#081c33",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "192x192", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/favicon.svg", "sizes": "512x512", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

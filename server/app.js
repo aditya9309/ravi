@@ -10,6 +10,8 @@ import bookingRoutes from './routes/bookings.js';
 import authRoutes from './routes/auth.js';
 import paymentRoutes from './routes/payments.js';
 import enquiryRoutes from './routes/enquiries.js';
+import vehicleRoutes from './routes/vehicles.js';
+import adminRoutes from './routes/admin.js';
 
 const app = express();
 const port = Number(process.env.PORT || 5000);
@@ -67,6 +69,8 @@ app.use('/api/v1/bookings', bookingRoutes);
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/payments', paymentRoutes);
 app.use('/api/v1/enquiries', enquiryRoutes);
+app.use('/api/v1/vehicles', vehicleRoutes);
+app.use('/api/v1/admin', adminRoutes);
 
 app.use('/api/v1', (_request, response) => {
   response.status(404).json({

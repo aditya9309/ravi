@@ -13,15 +13,41 @@ export async function listPackages(request, response, next) {
       filter.category = String(request.query.category).trim();
     }
     if (request.query.destination) {
-      filter.destination = new RegExp(String(request.query.destination).trim(), 'i');
+      const destination = new RegExp(String(request.query.destination).trim(), 'i');
+      filter.$or = [
+        { destination: destination },
+        { 'destination.name': destination },
+        { country: destination },
+        { state: destination },
+      ];
     }
     if (request.query.search) {
-      filter.$text = { $search: String(request.query.search).trim() };
+      const search = new RegExp(String(request.query.search).trim(), 'i');
+      filter.$and = [
+        {
+          $or: [
+            { title: search },
+            { shortDescription: search },
+            { 'destination.name': search },
+            { departureLocation: search },
+            { country: search },
+            { state: search },
+          ],
+        },
+      ];
     }
 
     const [items, total] = await Promise.all([
       TourPackage.find(filter)
-        .sort(request.query.sort === 'price_asc' ? { discountedPrice: 1 } : { createdAt: -1 })
+        .sort(
+          request.query.sort === 'price_asc'
+            ? { discountedPrice: 1, startingPrice: 1 }
+            : request.query.sort === 'price_desc'
+              ? { discountedPrice: -1, startingPrice: -1 }
+              : request.query.sort === 'duration'
+                ? { durationDays: 1 }
+                : { createdAt: -1 },
+        )
         .skip((page - 1) * limit)
         .limit(limit)
         .lean(),
